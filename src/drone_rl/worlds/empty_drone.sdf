@@ -73,11 +73,11 @@
     </model>
 
     <!-- Composite Cargo Delivery System -->
-    <!-- 4 Drones connected via rigid link cables to a central box -->
+    <!-- 4 Drones connected via vertical cables to a central cargo box -->
     <model name="cargo_delivery_system">
       <pose>0 0 0 0 0 0</pose>
 
-      <!-- 1. Central Cargo Box -->
+      <!-- 1. Central Cargo Box (spans from -0.2 to 0.2 in X and Y, height 0.15 to 0.25) -->
       <link name="cargo_box">
         <pose>0 0 0.2 0 0 0</pose>
         <inertial>
@@ -89,10 +89,10 @@
           </inertia>
         </inertial>
         <collision name="collision">
-          <geometry><box><size>0.2 0.2 0.1</size></box></geometry>
+          <geometry><box><size>0.4 0.4 0.1</size></box></geometry>
         </collision>
         <visual name="visual">
-          <geometry><box><size>0.2 0.2 0.1</size></box></geometry>
+          <geometry><box><size>0.4 0.4 0.1</size></box></geometry>
           <material>
             <ambient>0.8 0.4 0.1 1.0</ambient> <!-- Orange box -->
             <diffuse>0.8 0.4 0.1 1.0</diffuse>
@@ -110,9 +110,9 @@
         </plugin>
       </link>
 
-      <!-- 2. Drone 0 (Front-Left) -->
+      <!-- 2. Drone 0 (Front-Left, placed at [0.2, 0.2, 0.85]) -->
       <link name="drone_0">
-        <pose>0.3 0.3 0.8 0 0 0</pose>
+        <pose>0.2 0.2 0.85 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -142,9 +142,9 @@
         </plugin>
       </link>
 
-      <!-- 3. Drone 1 (Front-Right) -->
+      <!-- 3. Drone 1 (Front-Right, placed at [0.2, -0.2, 0.85]) -->
       <link name="drone_1">
-        <pose>0.3 -0.3 0.8 0 0 0</pose>
+        <pose>0.2 -0.2 0.85 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -174,9 +174,9 @@
         </plugin>
       </link>
 
-      <!-- 4. Drone 2 (Back-Right) -->
+      <!-- 4. Drone 2 (Back-Right, placed at [-0.2, -0.2, 0.85]) -->
       <link name="drone_2">
-        <pose>-0.3 -0.3 0.8 0 0 0</pose>
+        <pose>-0.2 -0.2 0.85 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -206,9 +206,9 @@
         </plugin>
       </link>
 
-      <!-- 5. Drone 3 (Back-Left) -->
+      <!-- 5. Drone 3 (Back-Left, placed at [-0.2, 0.2, 0.85]) -->
       <link name="drone_3">
-        <pose>-0.3 0.3 0.8 0 0 0</pose>
+        <pose>-0.2 0.2 0.85 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -238,9 +238,10 @@
         </plugin>
       </link>
 
-      <!-- 6. Cables (Massless physics link approximations) -->
+      <!-- 6. Cables (Vertical cylinder links of length 0.6m, radius 3mm) -->
+      <!-- Placed exactly midway between the corners (z=0.25) and drones (z=0.85) at z=0.55 -->
       <link name="cable_0">
-        <pose>0.2 0.2 0.525 0 0 0</pose>
+        <pose>0.2 0.2 0.55 0 0 0</pose>
         <inertial>
           <mass>0.005</mass>
           <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
@@ -252,7 +253,7 @@
       </link>
 
       <link name="cable_1">
-        <pose>0.2 -0.2 0.525 0 0 0</pose>
+        <pose>0.2 -0.2 0.55 0 0 0</pose>
         <inertial>
           <mass>0.005</mass>
           <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
@@ -264,7 +265,7 @@
       </link>
 
       <link name="cable_2">
-        <pose>-0.2 -0.2 0.525 0 0 0</pose>
+        <pose>-0.2 -0.2 0.55 0 0 0</pose>
         <inertial>
           <mass>0.005</mass>
           <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
@@ -276,7 +277,7 @@
       </link>
 
       <link name="cable_3">
-        <pose>-0.2 0.2 0.525 0 0 0</pose>
+        <pose>-0.2 0.2 0.55 0 0 0</pose>
         <inertial>
           <mass>0.005</mass>
           <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
@@ -288,11 +289,14 @@
       </link>
 
       <!-- 7. Joints Connecting Cargo -> Cables -> Drones -->
-      <!-- Cargo Box to Cables (Ball joints) -->
+      <!-- The joint coordinate pose is relative to the CHILD link.
+           For box-to-cable joints, the child is cable_i (centered at z=0.55).
+           So pose [0 0 -0.3] sets the joint anchor at z = 0.55 - 0.3 = 0.25,
+           which perfectly matches the top surface corner of the cargo box. -->
       <joint name="joint_box_cable_0" type="ball">
         <parent>cargo_box</parent>
         <child>cable_0</child>
-        <pose>0 0 -0.3 0 0 0</pose> <!-- Offset relative to joint to line it up with box corner -->
+        <pose>0 0 -0.3 0 0 0</pose>
       </joint>
 
       <joint name="joint_box_cable_1" type="ball">
@@ -313,29 +317,32 @@
         <pose>0 0 -0.3 0 0 0</pose>
       </joint>
 
-      <!-- Cables to Drones (Ball joints) -->
+      <!-- Cables to Drones (Ball joints)
+           The child is drone_i (centered at z=0.85).
+           We set the joint anchor relative to the drone's origin at [0 0 0],
+           which is exactly coincident with the top of the cable at z = 0.55 + 0.3 = 0.85. -->
       <joint name="joint_cable_drone_0" type="ball">
         <parent>cable_0</parent>
         <child>drone_0</child>
-        <pose>0 0 0.3 0 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
       </joint>
 
       <joint name="joint_cable_drone_1" type="ball">
         <parent>cable_1</parent>
         <child>drone_1</child>
-        <pose>0 0 0.3 0 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
       </joint>
 
       <joint name="joint_cable_drone_2" type="ball">
         <parent>cable_2</parent>
         <child>drone_2</child>
-        <pose>0 0 0.3 0 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
       </joint>
 
       <joint name="joint_cable_drone_3" type="ball">
         <parent>cable_3</parent>
         <child>drone_3</child>
-        <pose>0 0 0.3 0 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
       </joint>
 
     </model>
