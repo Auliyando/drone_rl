@@ -72,60 +72,11 @@
       </link>
     </model>
 
-    <!-- Simple Drone Model -->
-    <!-- Represents a basic quadcopter with simplified dynamics for RL training -->
-    <model name="drone">
+    <!-- Flix Drone Model -->
+    <include>
+      <uri>model://flix</uri>
+      <name>drone</name>
       <pose>0 0 0.5 0 0 0</pose>
-      <link name="base_link">
-        <inertial>
-          <mass>1.5</mass>
-          <inertia>
-            <ixx>0.08</ixx>
-            <ixy>0.0</ixy>
-            <ixz>0.0</ixz>
-            <iyy>0.08</iyy>
-            <iyz>0.0</iyz>
-            <izz>0.12</izz>
-          </inertia>
-        </inertial>
-        <collision name="collision">
-          <geometry>
-            <box>
-              <size>0.4 0.4 0.1</size>
-            </box>
-          </geometry>
-        </collision>
-        <visual name="visual">
-          <geometry>
-            <box>
-              <size>0.4 0.4 0.1</size>
-            </box>
-          </geometry>
-          <material>
-            <ambient>0.1 0.6 0.2 1.0</ambient>
-            <diffuse>0.1 0.6 0.2 1.0</diffuse>
-            <specular>0.8 0.8 0.8 1.0</specular>
-          </material>
-        </visual>
-      </link>
-
-      <!-- Gazebo Sim Velocity Control Plugin -->
-      <!-- Subscribes to geometry_msgs/Twist on cmd_vel and applies simple forces/torques -->
-      <plugin
-        filename="gz-sim-velocity-control-system"
-        name="gz::sim::systems::VelocityControl">
-        <link_name>base_link</link_name>
-      </plugin>
-
-      <!-- Gazebo Sim Odometry Publisher Plugin -->
-      <!-- Publishes the absolute position and velocity of the drone -->
-      <plugin
-        filename="gz-sim-odometry-publisher-system"
-        name="gz::sim::systems::OdometryPublisher">
-        <odom_frame>odom</odom_frame>
-        <robot_base_frame>drone</robot_base_frame>
-        <dimensions>3</dimensions>
-      </plugin>
-    </model>
+    </include>
   </world>
 </sdf>

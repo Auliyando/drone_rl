@@ -9,6 +9,14 @@ def launch_setup(context, *args, **kwargs):
     # Package folders
     pkg_drone_rl = get_package_share_directory('drone_rl')
 
+    # Add models directory to Gazebo Sim resource paths
+    models_dir = os.path.join(pkg_drone_rl, 'models')
+    for env_var in ['GZ_SIM_RESOURCE_PATH', 'IGN_GAZEBO_RESOURCE_PATH']:
+        if env_var in os.environ:
+            os.environ[env_var] = f"{models_dir}:{os.environ[env_var]}"
+        else:
+            os.environ[env_var] = models_dir
+
     # Path to the SDF world file
     world_path = os.path.join(pkg_drone_rl, 'worlds', 'empty_drone.sdf')
 
