@@ -93,12 +93,12 @@ def main(args=None):
             step_count += 1
 
             # Log metrics
-            drift_history.append(abs(info["lateral_drift"]))
-            height_dev_history.append(abs(info["height_deviation"]))
-            x_velocity_history.append(info["x_velocity"])
+            drift_history.append(abs(info["cargo_drift"]))
+            height_dev_history.append(abs(info["cargo_height_dev"]))
+            x_velocity_history.append(info["cargo_velocity"])
 
             if step_count % 30 == 0:
-                print(f"  Step {step_count:3d} | Reward: {reward:6.2f} | X Vel: {info['x_velocity']:4.2f} m/s | Y Drift: {info['lateral_drift']:5.2f}m")
+                print(f"  Step {step_count:3d} | Reward: {reward:6.2f} | Cargo X Vel: {info['cargo_velocity']:4.2f} m/s | Cargo Drift: {info['cargo_drift']:5.2f}m | Tilt R/P: {info['cargo_tilt_roll']:.2f}/{info['cargo_tilt_pitch']:.2f} rad")
 
         all_rewards.append(episode_reward)
         
@@ -111,10 +111,10 @@ def main(args=None):
         print(f"Episode {episode + 1} Finished:")
         print(f"  Steps: {step_count}")
         print(f"  Total Reward: {episode_reward:.2f}")
-        print(f"  Average Forward Velocity: {avg_x_vel:.2f} m/s")
-        print(f"  Estimated Distance: {total_dist_est:.2f} m")
-        print(f"  Max Lateral Drift: {max_drift:.2f} m")
-        print(f"  Average Height Deviation: {avg_height_err:.2f} m")
+        print(f"  Average Cargo Forward Velocity: {avg_x_vel:.2f} m/s")
+        print(f"  Estimated Flight Distance: {total_dist_est:.2f} m")
+        print(f"  Max Cargo Lateral Drift: {max_drift:.2f} m")
+        print(f"  Average Cargo Height Deviation: {avg_height_err:.2f} m")
 
     print("\n" + "=" * 60)
     print("VALIDATION SUMMARY")

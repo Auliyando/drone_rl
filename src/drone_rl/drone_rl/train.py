@@ -43,6 +43,9 @@ def main(args=None):
     # - batch_size: 64 (minibatch size)
     # - n_epochs: 10 (number of epochs when optimizing the surrogate loss)
     # - gamma: 0.99 (discount factor)
+    # Define PPO Agent with a larger network architecture to handle 4-drone coordination (16 actions, 55 observations)
+    policy_kwargs = dict(net_arch=dict(pi=[256, 256], vf=[256, 256]))
+
     model = PPO(
         "MlpPolicy",
         env,
@@ -55,6 +58,7 @@ def main(args=None):
         clip_range=0.2,
         ent_coef=0.0,
         verbose=1,
+        policy_kwargs=policy_kwargs,
         tensorboard_log="./logs/tb_logs/"
     )
 

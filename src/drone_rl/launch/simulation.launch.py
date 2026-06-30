@@ -41,8 +41,15 @@ def launch_setup(context, *args, **kwargs):
         package='ros_gz_bridge',
         executable='parameter_bridge',
         arguments=[
-            '/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
-            '/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry',
+            '/drone_0/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
+            '/drone_0/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry',
+            '/drone_1/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
+            '/drone_1/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry',
+            '/drone_2/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
+            '/drone_2/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry',
+            '/drone_3/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
+            '/drone_3/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry',
+            '/cargo/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry',
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             '/world/empty/control/state@gz.msgs.WorldState[gz.msgs.WorldState',
             '/world/empty/control/reset@std_msgs/msg/Empty]gz.msgs.Empty'
