@@ -1,0 +1,28 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.tox/
+.coverage
+htmlcov/
+*.egg-info/
+.eggs/
+
+# RL Training outputs (logs, checkpoints)
+logs/
+models/
+tb_logs/
+
+# User custom configurations or IDE files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
