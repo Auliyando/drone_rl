@@ -77,7 +77,85 @@
     <model name="cargo_delivery_system">
       <pose>0 0 0 0 0 0</pose>
 
-      <!-- 1. Central Cargo Box (spans from -0.2 to 0.2 in X and Y, height 0.15 to 0.25) -->
+      <!-- MODEL-LEVEL PLUGINS (Loaded on model scope) -->
+      
+      <!-- Cargo Box Odometry -->
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>cargo_delivery_system/cargo_box</robot_base_frame>
+        <odom_topic>/cargo/odom</odom_topic>
+        <dimensions>3</dimensions>
+      </plugin>
+
+      <!-- Drone 0 Plugins -->
+      <plugin
+        filename="gz-sim-velocity-control-system"
+        name="gz::sim::systems::VelocityControl">
+        <link_name>drone_0</link_name>
+        <topic>/drone_0/cmd_vel</topic>
+      </plugin>
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>cargo_delivery_system/drone_0</robot_base_frame>
+        <odom_topic>/drone_0/odom</odom_topic>
+        <dimensions>3</dimensions>
+      </plugin>
+
+      <!-- Drone 1 Plugins -->
+      <plugin
+        filename="gz-sim-velocity-control-system"
+        name="gz::sim::systems::VelocityControl">
+        <link_name>drone_1</link_name>
+        <topic>/drone_1/cmd_vel</topic>
+      </plugin>
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>cargo_delivery_system/drone_1</robot_base_frame>
+        <odom_topic>/drone_1/odom</odom_topic>
+        <dimensions>3</dimensions>
+      </plugin>
+
+      <!-- Drone 2 Plugins -->
+      <plugin
+        filename="gz-sim-velocity-control-system"
+        name="gz::sim::systems::VelocityControl">
+        <link_name>drone_2</link_name>
+        <topic>/drone_2/cmd_vel</topic>
+      </plugin>
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>cargo_delivery_system/drone_2</robot_base_frame>
+        <odom_topic>/drone_2/odom</odom_topic>
+        <dimensions>3</dimensions>
+      </plugin>
+
+      <!-- Drone 3 Plugins -->
+      <plugin
+        filename="gz-sim-velocity-control-system"
+        name="gz::sim::systems::VelocityControl">
+        <link_name>drone_3</link_name>
+        <topic>/drone_3/cmd_vel</topic>
+      </plugin>
+      <plugin
+        filename="gz-sim-odometry-publisher-system"
+        name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>odom</odom_frame>
+        <robot_base_frame>cargo_delivery_system/drone_3</robot_base_frame>
+        <odom_topic>/drone_3/odom</odom_topic>
+        <dimensions>3</dimensions>
+      </plugin>
+
+      <!-- LINKS AND JOINTS -->
+
+      <!-- 1. Central Cargo Box -->
       <link name="cargo_box">
         <pose>0 0 0.2 0 0 0</pose>
         <inertial>
@@ -98,19 +176,9 @@
             <diffuse>0.8 0.4 0.1 1.0</diffuse>
           </material>
         </visual>
-
-        <!-- Odometry Publisher for the Cargo Box -->
-        <plugin
-          filename="gz-sim-odometry-publisher-system"
-          name="gz::sim::systems::OdometryPublisher">
-          <odom_frame>odom</odom_frame>
-          <robot_base_frame>cargo_delivery_system/cargo_box</robot_base_frame>
-          <odom_topic>/cargo/odom</odom_topic>
-          <dimensions>3</dimensions>
-        </plugin>
       </link>
 
-      <!-- 2. Drone 0 (Front-Left, placed at [0.2, 0.2, 0.85]) -->
+      <!-- 2. Drone 0 (Front-Left) -->
       <link name="drone_0">
         <pose>0.2 0.2 0.85 0 0 0</pose>
         <inertial>
@@ -128,21 +196,9 @@
           <geometry><mesh><uri>model://flix/flix.stl</uri><scale>1.5 1.5 1.5</scale></mesh></geometry>
           <material><ambient>0.1 0.6 0.2 1.0</ambient><diffuse>0.1 0.6 0.2 1.0</diffuse></material>
         </visual>
-
-        <!-- Velocity Control and Odom for Drone 0 -->
-        <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
-          <link_name>drone_0</link_name>
-          <topic>/drone_0/cmd_vel</topic>
-        </plugin>
-        <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
-          <odom_frame>odom</odom_frame>
-          <robot_base_frame>cargo_delivery_system/drone_0</robot_base_frame>
-          <odom_topic>/drone_0/odom</odom_topic>
-          <dimensions>3</dimensions>
-        </plugin>
       </link>
 
-      <!-- 3. Drone 1 (Front-Right, placed at [0.2, -0.2, 0.85]) -->
+      <!-- 3. Drone 1 (Front-Right) -->
       <link name="drone_1">
         <pose>0.2 -0.2 0.85 0 0 0</pose>
         <inertial>
@@ -160,21 +216,9 @@
           <geometry><mesh><uri>model://flix/flix.stl</uri><scale>1.5 1.5 1.5</scale></mesh></geometry>
           <material><ambient>0.1 0.2 0.8 1.0</ambient><diffuse>0.1 0.2 0.8 1.0</diffuse></material>
         </visual>
-
-        <!-- Velocity Control and Odom for Drone 1 -->
-        <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
-          <link_name>drone_1</link_name>
-          <topic>/drone_1/cmd_vel</topic>
-        </plugin>
-        <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
-          <odom_frame>odom</odom_frame>
-          <robot_base_frame>cargo_delivery_system/drone_1</robot_base_frame>
-          <odom_topic>/drone_1/odom</odom_topic>
-          <dimensions>3</dimensions>
-        </plugin>
       </link>
 
-      <!-- 4. Drone 2 (Back-Right, placed at [-0.2, -0.2, 0.85]) -->
+      <!-- 4. Drone 2 (Back-Right) -->
       <link name="drone_2">
         <pose>-0.2 -0.2 0.85 0 0 0</pose>
         <inertial>
@@ -192,21 +236,9 @@
           <geometry><mesh><uri>model://flix/flix.stl</uri><scale>1.5 1.5 1.5</scale></mesh></geometry>
           <material><ambient>0.8 0.1 0.1 1.0</ambient><diffuse>0.8 0.1 0.1 1.0</diffuse></material>
         </visual>
-
-        <!-- Velocity Control and Odom for Drone 2 -->
-        <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
-          <link_name>drone_2</link_name>
-          <topic>/drone_2/cmd_vel</topic>
-        </plugin>
-        <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
-          <odom_frame>odom</odom_frame>
-          <robot_base_frame>cargo_delivery_system/drone_2</robot_base_frame>
-          <odom_topic>/drone_2/odom</odom_topic>
-          <dimensions>3</dimensions>
-        </plugin>
       </link>
 
-      <!-- 5. Drone 3 (Back-Left, placed at [-0.2, 0.2, 0.85]) -->
+      <!-- 5. Drone 3 (Back-Left) -->
       <link name="drone_3">
         <pose>-0.2 0.2 0.85 0 0 0</pose>
         <inertial>
@@ -224,22 +256,9 @@
           <geometry><mesh><uri>model://flix/flix.stl</uri><scale>1.5 1.5 1.5</scale></mesh></geometry>
           <material><ambient>0.8 0.8 0.1 1.0</ambient><diffuse>0.8 0.8 0.1 1.0</diffuse></material>
         </visual>
-
-        <!-- Velocity Control and Odom for Drone 3 -->
-        <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
-          <link_name>drone_3</link_name>
-          <topic>/drone_3/cmd_vel</topic>
-        </plugin>
-        <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
-          <odom_frame>odom</odom_frame>
-          <robot_base_frame>cargo_delivery_system/drone_3</robot_base_frame>
-          <odom_topic>/drone_3/odom</odom_topic>
-          <dimensions>3</dimensions>
-        </plugin>
       </link>
 
       <!-- 6. Cables (Vertical cylinder links of length 0.6m, radius 3mm) -->
-      <!-- Placed exactly midway between the corners (z=0.25) and drones (z=0.85) at z=0.55 -->
       <link name="cable_0">
         <pose>0.2 0.2 0.55 0 0 0</pose>
         <inertial>
@@ -289,10 +308,7 @@
       </link>
 
       <!-- 7. Joints Connecting Cargo -> Cables -> Drones -->
-      <!-- The joint coordinate pose is relative to the CHILD link.
-           For box-to-cable joints, the child is cable_i (centered at z=0.55).
-           So pose [0 0 -0.3] sets the joint anchor at z = 0.55 - 0.3 = 0.25,
-           which perfectly matches the top surface corner of the cargo box. -->
+      <!-- Cargo Box to Cables (Ball joints) -->
       <joint name="joint_box_cable_0" type="ball">
         <parent>cargo_box</parent>
         <child>cable_0</child>
@@ -317,10 +333,7 @@
         <pose>0 0 -0.3 0 0 0</pose>
       </joint>
 
-      <!-- Cables to Drones (Ball joints)
-           The child is drone_i (centered at z=0.85).
-           We set the joint anchor relative to the drone's origin at [0 0 0],
-           which is exactly coincident with the top of the cable at z = 0.55 + 0.3 = 0.85. -->
+      <!-- Cables to Drones (Ball joints) -->
       <joint name="joint_cable_drone_0" type="ball">
         <parent>cable_0</parent>
         <child>drone_0</child>
