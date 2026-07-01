@@ -308,54 +308,118 @@
       </link>
 
       <!-- 7. Joints Connecting Cargo -> Cables -> Drones -->
-      <!-- Cargo Box to Cables (Fixed joints) -->
-      <joint name="joint_box_cable_0" type="fixed">
+      <!-- Cargo Box to Cables (Universal joints) -->
+      <joint name="joint_box_cable_0" type="universal">
         <parent>cargo_box</parent>
         <child>cable_0</child>
         <pose>0 0 -0.3 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
-      <joint name="joint_box_cable_1" type="fixed">
+      <joint name="joint_box_cable_1" type="universal">
         <parent>cargo_box</parent>
         <child>cable_1</child>
         <pose>0 0 -0.3 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
-      <joint name="joint_box_cable_2" type="fixed">
+      <joint name="joint_box_cable_2" type="universal">
         <parent>cargo_box</parent>
         <child>cable_2</child>
         <pose>0 0 -0.3 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
-      <joint name="joint_box_cable_3" type="fixed">
+      <joint name="joint_box_cable_3" type="universal">
         <parent>cargo_box</parent>
         <child>cable_3</child>
         <pose>0 0 -0.3 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
-      <!-- Cables to Drones (Fixed joints) -->
-      <joint name="joint_cable_drone_0" type="fixed">
+      <!-- Cables to Drones (Universal joints) -->
+      <joint name="joint_cable_drone_0" type="universal">
         <parent>cable_0</parent>
         <child>drone_0</child>
         <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
-      <joint name="joint_cable_drone_1" type="fixed">
+      <joint name="joint_cable_drone_1" type="universal">
         <parent>cable_1</parent>
         <child>drone_1</child>
         <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
-      <joint name="joint_cable_drone_2" type="fixed">
+      <joint name="joint_cable_drone_2" type="universal">
         <parent>cable_2</parent>
         <child>drone_2</child>
         <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
-      <joint name="joint_cable_drone_3" type="fixed">
+      <joint name="joint_cable_drone_3" type="universal">
         <parent>cable_3</parent>
         <child>drone_3</child>
         <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 1 0</xyz>
+          <dynamics><damping>0.05</damping></dynamics>
+        </axis2>
       </joint>
 
     </model>
