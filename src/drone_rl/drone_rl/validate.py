@@ -94,13 +94,13 @@ def main(args=None):
 
             # Log metrics
             distance_history.append(info["target_dist"])
-            height_dev_history.append(abs(info["cargo_height_dev"]))
-            tilt_history.append(max(abs(info["cargo_tilt_roll"]), abs(info["cargo_tilt_pitch"])))
+            height_dev_history.append(abs(info["drone_height_dev"]))
+            tilt_history.append(max(abs(info["drone_tilt_roll"]), abs(info["drone_tilt_pitch"])))
 
             if step_count % 30 == 0:
-                cargo_p = info["cargo_pos"]
+                drone_p = info["drone_pos"]
                 target_p = info["target_pos"]
-                print(f"  Step {step_count:3d} | Reward: {reward:6.2f} | Dist to Target: {info['target_dist']:5.2f}m | Cargo Pos: [{cargo_p[0]:.2f}, {cargo_p[1]:.2f}, {cargo_p[2]:.2f}] | Tilt R/P: {info['cargo_tilt_roll']:.2f}/{info['cargo_tilt_pitch']:.2f} rad")
+                print(f"  Step {step_count:3d} | Reward: {reward:6.2f} | Dist to Target: {info['target_dist']:5.2f}m | Drone Pos: [{drone_p[0]:.2f}, {drone_p[1]:.2f}, {drone_p[2]:.2f}] | Tilt R/P: {info['drone_tilt_roll']:.2f}/{info['drone_tilt_pitch']:.2f} rad")
 
         all_rewards.append(episode_reward)
         
@@ -113,8 +113,8 @@ def main(args=None):
         print(f"  Steps: {step_count}")
         print(f"  Total Reward: {episode_reward:.2f}")
         print(f"  Final Distance to Target: {final_dist:.2f} m")
-        print(f"  Max Cargo Wobble Tilt: {max_tilt:.2f} rad")
-        print(f"  Average Cargo Height Deviation: {avg_height_err:.2f} m")
+        print(f"  Max Drone Roll/Pitch Tilt: {max_tilt:.2f} rad")
+        print(f"  Average Drone Height Deviation: {avg_height_err:.2f} m")
 
     print("\n" + "=" * 60)
     print("VALIDATION SUMMARY")

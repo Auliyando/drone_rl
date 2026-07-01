@@ -43,8 +43,8 @@ def main(args=None):
     # - batch_size: 64 (minibatch size)
     # - n_epochs: 10 (number of epochs when optimizing the surrogate loss)
     # - gamma: 0.99 (discount factor)
-    # Define PPO Agent with a larger network architecture to handle 4-drone coordination (16 actions, 55 observations)
-    policy_kwargs = dict(net_arch=dict(pi=[256, 256], vf=[256, 256]))
+    # Define PPO Agent with a standard network architecture suitable for single drone navigation (4 actions, 14 observations)
+    policy_kwargs = dict(net_arch=dict(pi=[128, 128], vf=[128, 128]))
 
     model = PPO(
         "MlpPolicy",

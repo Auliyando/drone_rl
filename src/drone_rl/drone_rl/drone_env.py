@@ -14,53 +14,50 @@ import subprocess
 
 class DroneEnv(gym.Env):
     """
-    Gymnasium Environment for training 4 drones in a cooperative MARL scheme
-    to deliver a central cargo box to a randomized target coordinate while balancing it.
+    Gymnasium Environment for training a single drone using Reinforcement Learning
+    to reach a randomized 3D target coordinate in Gazebo.
     """
     metadata = {"render_modes": ["human"], "render_fps": 10}
 
-    def __init__(self, node_name="drone_marl_env", target_height=2.0, max_episode_steps=300):
+    def __init__(self, node_name="drone_target_env", target_height=2.0, max_episode_steps=300):
         super(DroneEnv, self).__init__()
 
         # RL Target and Episode parameters
         self.target_height = target_height
         self.max_episode_steps = max_episode_steps
         self.current_step = 0
-        self.num_agents = 4
 
         # Initial and Target positions
-        self.model_init_pos = np.zeros(3, dtype=np.float32) # [x, y, z] of the model base origin
+        self.model_init_pos = np.zeros(3, dtype=np.float32) # [x, y, z] of the drone model origin
         self.target_pos = np.zeros(3, dtype=np.float32)     # [x, y, z] absolute target location
         self.prev_dist = 0.0
 
-        # Action Space: Concatenated actions for all 4 drones (16 dimensions)
-        # Each drone: [vx, vy, vz, yaw_rate]
-        single_action_low = np.array([0.0, -0.5, -0.5, -0.5], dtype=np.float32)
-        single_action_high = np.array([1.5, 0.5, 0.5, 0.5], dtype=np.float32)
-        
+        # Action Space: [vx, vy, vz, yaw_rate]
+        # vx: forward/backward velocity (-1.0 to 1.5 m/s)
+        # vy: lateral velocity (-1.0 to 1.0 m/s)
+        # vz: vertical velocity (-1.0 to 1.0 m/s)
+        # yaw_rate: angular velocity z (-1.0 to 1.0 rad/s)
         self.action_space = spaces.Box(
-            low=np.tile(single_action_low, self.num_agents),
-            high=np.tile(single_action_high, self.num_agents),
+            low=np.array([-1.0, -1.0, -1.0, -1.0], dtype=np.float32),
+            high=np.array([1.5, 1.0, 1.0, 1.0], dtype=np.float32),
             dtype=np.float32
         )
 
         # Observation Space:
-        # - 4 Drones * 11 dims = 44 dimensions
-        # - 1 Cargo * 11 dims = 11 dimensions
-        # - 1 Relative target vector * 3 dims = 3 dimensions
-        # Total = 58 dimensions
-        single_obs_low = np.array([-10.0, -5.0, -np.pi, -np.pi, -np.pi, -5.0, -5.0, -5.0, -3.0, -3.0, -3.0], dtype=np.float32)
-        single_obs_high = np.array([10.0, 5.0, np.pi, np.pi, np.pi, 5.0, 5.0, 5.0, 3.0, 3.0, 3.0], dtype=np.float32)
+        # - Drone state: 11 dimensions [y_abs, z_dev, roll, pitch, yaw, vx, vy, vz, wx, wy, wz]
+        # - Target relative vector: 3 dimensions [dx, dy, dz]
+        # Total = 14 dimensions
+        obs_low = np.array([
+            -10.0, -5.0, -np.pi, -np.pi, -np.pi, -5.0, -5.0, -5.0, -3.0, -3.0, -3.0,  # Drone
+            -20.0, -20.0, -5.0                                                        # Target vector
+        ], dtype=np.float32)
         
-        # Relative target vector bounds
-        target_low = np.array([-20.0, -20.0, -5.0], dtype=np.float32)
-        target_high = np.array([20.0, 20.0, 5.0], dtype=np.float32)
+        obs_high = np.array([
+            10.0, 5.0, np.pi, np.pi, np.pi, 5.0, 5.0, 5.0, 3.0, 3.0, 3.0,             # Drone
+            20.0, 20.0, 5.0                                                           # Target vector
+        ], dtype=np.float32)
 
-        self.observation_space = spaces.Box(
-            low=np.concatenate([np.tile(single_obs_low, self.num_agents + 1), target_low]),
-            high=np.concatenate([np.tile(single_obs_high, self.num_agents + 1), target_high]),
-            dtype=np.float32
-        )
+        self.observation_space = spaces.Box(low=obs_low, high=obs_high, dtype=np.float32)
 
         # Initialize ROS 2
         if not rclpy.ok():
@@ -70,29 +67,14 @@ class DroneEnv(gym.Env):
         self.lock = threading.Lock()
 
         # Telemetry storage
-        self.latest_drones_odom = [None] * self.num_agents
-        self.latest_cargo_odom = None
+        self.latest_odom = None
 
         # ROS Publishers and Subscribers
-        self.cmd_vel_pubs = []
-        self.odom_subs = []
-        for i in range(self.num_agents):
-            pub = self.node.create_publisher(Twist, f'/drone_{i}/cmd_vel', 10)
-            self.cmd_vel_pubs.append(pub)
-            
-            sub = self.node.create_subscription(
-                Odometry, 
-                f'/drone_{i}/odom', 
-                lambda msg, idx=i: self._drone_odom_callback(msg, idx), 
-                10
-            )
-            self.odom_subs.append(sub)
-        
-        # Cargo Box Subscriber
-        self.cargo_sub = self.node.create_subscription(
-            Odometry,
-            '/cargo/odom',
-            self._cargo_odom_callback,
+        self.cmd_vel_pub = self.node.create_publisher(Twist, '/cmd_vel', 10)
+        self.odom_sub = self.node.create_subscription(
+            Odometry, 
+            '/odom', 
+            self._odom_callback, 
             10
         )
         
@@ -113,13 +95,9 @@ class DroneEnv(gym.Env):
         finally:
             executor.shutdown()
 
-    def _drone_odom_callback(self, msg, idx):
+    def _odom_callback(self, msg):
         with self.lock:
-            self.latest_drones_odom[idx] = msg
-
-    def _cargo_odom_callback(self, msg):
-        with self.lock:
-            self.latest_cargo_odom = msg
+            self.latest_odom = msg
 
     def _euler_from_quaternion(self, q):
         x, y, z, w = q.x, q.y, q.z, q.w
@@ -138,10 +116,29 @@ class DroneEnv(gym.Env):
 
         return roll, pitch, yaw
 
-    def _get_entity_state(self, odom, initial_x=0.0, initial_y=0.0, initial_z=0.0):
-        """Extracts observations from an Odometry message using absolute offsets."""
+    def _get_drone_absolute_position(self):
+        """Helper to get drone absolute coordinates."""
+        with self.lock:
+            odom = self.latest_odom
         if odom is None:
-            return np.zeros(11, dtype=np.float32)
+            return np.array([self.model_init_pos[0], self.model_init_pos[1], self.model_init_pos[2] + 2.0], dtype=np.float32)
+        
+        pos = odom.pose.pose.position
+        return np.array([
+            self.model_init_pos[0] + pos.x,
+            self.model_init_pos[1] + pos.y,
+            self.model_init_pos[2] + 2.0 + pos.z
+        ], dtype=np.float32)
+
+    def _get_observation(self):
+        """Builds combined observation vector [DroneState, TargetRelativeVector]."""
+        init_x, init_y, init_z = self.model_init_pos
+
+        with self.lock:
+            odom = self.latest_odom
+
+        if odom is None:
+            return np.zeros(14, dtype=np.float32)
 
         pos = odom.pose.pose.position
         orient = odom.pose.pose.orientation
@@ -151,13 +148,11 @@ class DroneEnv(gym.Env):
         roll, pitch, yaw = self._euler_from_quaternion(orient)
 
         # Absolute coordinates relative to world origin
-        abs_y = initial_y + pos.y
-        abs_z = initial_z + pos.z
-        
-        # Express vertical state relative to target height
+        abs_y = init_y + pos.y
+        abs_z = init_z + 2.0 + pos.z
         z_dev = abs_z - self.target_height
 
-        return np.array([
+        drone_state = np.array([
             abs_y,
             z_dev,
             roll,
@@ -171,162 +166,109 @@ class DroneEnv(gym.Env):
             ang_vel.z
         ], dtype=np.float32)
 
-    def _get_cargo_absolute_position(self):
-        """Helper to get cargo absolute coordinates."""
-        with self.lock:
-            odom = self.latest_cargo_odom
-        if odom is None:
-            return np.array([self.model_init_pos[0], self.model_init_pos[1], self.model_init_pos[2] + 2.0], dtype=np.float32)
-        
-        pos = odom.pose.pose.position
-        return np.array([
-            self.model_init_pos[0] + pos.x,
-            self.model_init_pos[1] + pos.y,
-            self.model_init_pos[2] + 2.0 + pos.z
-        ], dtype=np.float32)
+        # Target relative coordinates
+        drone_pos = self._get_drone_absolute_position()
+        target_relative = self.target_pos - drone_pos
 
-    def _get_observation(self):
-        """Builds combined observation vector [Drones, Cargo, TargetRelativeVector]."""
-        obs_list = []
-        
-        # Absolute origin offsets for this episode
-        init_x, init_y, init_z = self.model_init_pos
-
-        with self.lock:
-            # 1. Append Drones observations (44 dimensions)
-            # Local offset: drone X/Y as defined in SDF, Z = init_z + 2.65
-            drone_local_offsets = [
-                (0.2, 0.2),    # Drone 0
-                (0.2, -0.2),   # Drone 1
-                (-0.2, -0.2),  # Drone 2
-                (-0.2, 0.2)    # Drone 3
-            ]
-            for idx in range(self.num_agents):
-                lx, ly = drone_local_offsets[idx]
-                obs_list.append(self._get_entity_state(
-                    self.latest_drones_odom[idx],
-                    initial_x=init_x + lx,
-                    initial_y=init_y + ly,
-                    initial_z=init_z + 2.65
-                ))
-            
-            # 2. Append Cargo observations (11 dimensions)
-            # Cargo center: init_z + 2.0
-            obs_list.append(self._get_entity_state(
-                self.latest_cargo_odom,
-                initial_x=init_x,
-                initial_y=init_y,
-                initial_z=init_z + 2.0
-            ))
-
-        # 3. Append target relative coordinates (3 dimensions)
-        cargo_pos = self._get_cargo_absolute_position()
-        target_relative = self.target_pos - cargo_pos
-
-        obs = np.concatenate(obs_list + [target_relative], dtype=np.float32)
+        obs = np.concatenate([drone_state, target_relative], dtype=np.float32)
         return np.clip(obs, self.observation_space.low, self.observation_space.high)
 
-    def _call_reset_service(self, x, y, z):
-        """Calls the Gazebo Sim set_pose service to position the model at startup."""
-        req_str = f"name: \"cargo_delivery_system\", position: {{x: {x}, y: {y}, z: {z}}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}"
+    def _call_set_pose(self, model_name, x, y, z):
+        """Calls the Gazebo Sim set_pose service to position an entity."""
+        req_str = f"name: \"{model_name}\", position: {{x: {x}, y: {y}, z: {z}}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}"
         cmds = [
             f"/opt/ros/lyrical/opt/gz_tools_vendor/bin/gz service -s /world/empty/set_pose --reqtype gz.msgs.Pose --reptype gz.msgs.Boolean --req '{req_str}'",
             f"gz service -s /world/empty/set_pose --reqtype gz.msgs.Pose --reptype gz.msgs.Boolean --req '{req_str}'"
         ]
         
-        success = False
         for cmd in cmds:
             try:
                 res = subprocess.run(cmd, shell=True, check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 if res.returncode == 0:
-                    success = True
-                    break
+                    return True
             except Exception:
                 continue
-        
-        time.sleep(0.2)
-        return success
+        return False
 
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
         self.current_step = 0
 
-        # Command all drones to stop
-        self._send_marl_commands(np.zeros(16, dtype=np.float32))
+        # Command drone to stop
+        self._send_command(0.0, 0.0, 0.0, 0.0)
         time.sleep(0.1)
 
         # 1. Randomize Initial Position
-        # Spawn in a region of [-2.0, 2.0] in X and Y, and keep initial Z displacement at 0.0 (starts at 2.0m height)
-        x_init = np.random.uniform(-2.0, 2.0)
-        y_init = np.random.uniform(-2.0, 2.0)
+        # Spawn in a region of [-4.0, 4.0] in X and Y, and keep initial Z displacement at 0.0 (starts at 2.0m height)
+        x_init = np.random.uniform(-4.0, 4.0)
+        y_init = np.random.uniform(-4.0, 4.0)
         z_init = np.random.uniform(-0.1, 0.1) # Small vertical randomization
         self.model_init_pos = np.array([x_init, y_init, z_init], dtype=np.float32)
 
         # 2. Randomize Target Coordinate
-        # We place the target at some distance (between 2m and 4m) away from the initial position
+        # Place target at some distance (between 1.5m and 5.0m) away from the initial position
         while True:
             t_x = np.random.uniform(-5.0, 5.0)
             t_y = np.random.uniform(-5.0, 5.0)
-            t_z = np.random.uniform(1.8, 2.5) # Maintain safe cargo target height
+            t_z = np.random.uniform(1.5, 3.0) # Height between 1.5m and 3.0m
             temp_target = np.array([t_x, t_y, t_z], dtype=np.float32)
             
-            # Initial cargo position is [x_init, y_init, z_init + 2.0]
-            cargo_start = np.array([x_init, y_init, z_init + 2.0], dtype=np.float32)
-            if np.linalg.norm(temp_target - cargo_start) >= 1.5:
+            drone_start = np.array([x_init, y_init, z_init + 2.0], dtype=np.float32)
+            if np.linalg.norm(temp_target - drone_start) >= 1.5:
                 self.target_pos = temp_target
                 break
 
-        # Clear telemetry buffers before reset
+        # Clear telemetry buffers
         with self.lock:
-            self.latest_cargo_odom = None
-            self.latest_drones_odom = [None] * self.num_agents
+            self.latest_odom = None
 
-        # Set model position in Gazebo
-        self._call_reset_service(x_init, y_init, z_init)
+        # Teleport Drone (starts at z=2.0m in SDF)
+        self._call_set_pose("drone", x_init, y_init, z_init)
+        
+        # Teleport Target Marker (starts at z=3.0m in SDF)
+        self._call_set_pose("target_marker", self.target_pos[0], self.target_pos[1], self.target_pos[2] - 3.0)
 
         # Wait for Gazebo to complete the teleport and publish fresh, valid odom messages
         start_wait = time.time()
         while True:
             with self.lock:
-                if self.latest_cargo_odom is not None and all(o is not None for o in self.latest_drones_odom):
+                if self.latest_odom is not None:
                     break
             time.sleep(0.05)
             if time.time() - start_wait > 5.0:
                 break
 
-        # Calculate initial distance to target *after* spawning at new position
-        cargo_pos = self._get_cargo_absolute_position()
-        self.prev_dist = np.linalg.norm(self.target_pos - cargo_pos)
+        # Calculate initial distance to target
+        drone_pos = self._get_drone_absolute_position()
+        self.prev_dist = np.linalg.norm(self.target_pos - drone_pos)
 
-        self.node.get_logger().info(f"Target: [{self.target_pos[0]:.2f}, {self.target_pos[1]:.2f}, {self.target_pos[2]:.2f}] | Spawning at: [{cargo_pos[0]:.2f}, {cargo_pos[1]:.2f}, {cargo_pos[2]:.2f}]")
+        self.node.get_logger().info(f"Target: [{self.target_pos[0]:.2f}, {self.target_pos[1]:.2f}, {self.target_pos[2]:.2f}] | Spawning at: [{drone_pos[0]:.2f}, {drone_pos[1]:.2f}, {drone_pos[2]:.2f}]")
 
-        time.sleep(0.6)
-        
-        self._send_marl_commands(np.zeros(16, dtype=np.float32))
+        time.sleep(0.5)
+        self._send_command(0.0, 0.0, 0.0, 0.0)
 
         obs = self._get_observation()
         info = {}
         return obs, info
 
-    def _send_marl_commands(self, action):
-        for i in range(self.num_agents):
-            idx = i * 4
-            msg = Twist()
-            msg.linear.x = float(action[idx])
-            msg.linear.y = float(action[idx+1])
-            msg.linear.z = float(action[idx+2])
-            msg.angular.x = 0.0
-            msg.angular.y = 0.0
-            msg.angular.z = float(action[idx+3])
-            self.cmd_vel_pubs[i].publish(msg)
+    def _send_command(self, vx, vy, vz, yaw_rate):
+        msg = Twist()
+        msg.linear.x = float(vx)
+        msg.linear.y = float(vy)
+        msg.linear.z = float(vz)
+        msg.angular.x = 0.0
+        msg.angular.y = 0.0
+        msg.angular.z = float(yaw_rate)
+        self.cmd_vel_pub.publish(msg)
 
     def step(self, action):
         self.current_step += 1
 
         action = np.clip(action, self.action_space.low, self.action_space.high)
+        vx, vy, vz, yaw_rate = action
 
-        # Apply commands
-        self._send_marl_commands(action)
+        # Apply command
+        self._send_command(vx, vy, vz, yaw_rate)
 
         # Wait for physics update (10Hz)
         time.sleep(0.1)
@@ -334,16 +276,15 @@ class DroneEnv(gym.Env):
         # Get observations
         obs = self._get_observation()
 
-        # Extract cargo state
-        cargo_idx = self.num_agents * 11
-        cargo_y_abs = obs[cargo_idx + 0]
-        cargo_z_dev = obs[cargo_idx + 1]
-        cargo_roll = obs[cargo_idx + 2]
-        cargo_pitch = obs[cargo_idx + 3]
-        cargo_yaw = obs[cargo_idx + 4]
+        # Extract drone state
+        abs_y = obs[0]
+        z_dev = obs[1]
+        roll = obs[2]
+        pitch = obs[3]
+        yaw = obs[4]
         
-        cargo_pos = self._get_cargo_absolute_position()
-        dist = np.linalg.norm(self.target_pos - cargo_pos)
+        drone_pos = self._get_drone_absolute_position()
+        dist = np.linalg.norm(self.target_pos - drone_pos)
 
         # REWARD FORMULATION (TARGET GOAL ORIENTED)
         # 1. Progress reward: Positive if the drone moved closer to the target
@@ -353,16 +294,16 @@ class DroneEnv(gym.Env):
         # 2. Distance penalty: Encourage reaching the target faster
         dist_penalty = -1.0 * dist
         
-        # 3. Balancing penalty: Heavy penalty for cargo box wobbling/tilting
-        balance_penalty = -15.0 * (cargo_roll**2 + cargo_pitch**2)
+        # 3. Attitude stability: Penalize aggressive tilting
+        stability_penalty = -10.0 * (roll**2 + pitch**2)
         
-        # 4. Height deviation penalty (encouraging staying close to target height relative to target coordinate)
-        height_penalty = -2.0 * (cargo_z_dev ** 2)
+        # 4. Heading alignment
+        heading_penalty = -0.5 * (yaw ** 2)
 
         # 5. Control effort penalty
         action_penalty = -0.01 * np.sum(action ** 2)
 
-        reward = progress_reward + dist_penalty + balance_penalty + height_penalty + action_penalty
+        reward = progress_reward + dist_penalty + stability_penalty + heading_penalty + action_penalty
         self.prev_dist = dist
 
         # Check conditions
@@ -373,56 +314,37 @@ class DroneEnv(gym.Env):
         # 1. Target Reached (Success!)
         if dist < 0.25:
             terminated = True
-            reward += 300.0  # Massive success bonus
-            self.node.get_logger().info("SUCCESS: Cargo box reached the target coordinate!")
+            reward += 200.0  # Success bonus
+            self.node.get_logger().info("SUCCESS: Drone reached the target coordinate!")
 
-        # 2. Cargo box dropped too low (crash)
-        elif cargo_pos[2] < 0.25:
-            terminated = True
-            reward -= 150.0
-            self.node.get_logger().info("Terminated: Cargo box dropped/crashed!")
-
-        # 3. Cargo box tilted/wobbled too far (> 45 deg / 0.8 rad)
-        elif abs(cargo_roll) > 0.8 or abs(cargo_pitch) > 0.8:
+        # 2. Drone crashed to ground (altitude < 0.25m)
+        elif drone_pos[2] < 0.25:
             terminated = True
             reward -= 100.0
-            self.node.get_logger().info("Terminated: Cargo box tilted/flipped!")
+            self.node.get_logger().info("Terminated: Drone crashed/grounded!")
+
+        # 3. Drone tilted too far (unstable/flipped > 68 deg / 1.2 rad)
+        elif abs(roll) > 1.2 or abs(pitch) > 1.2:
+            terminated = True
+            reward -= 50.0
+            self.node.get_logger().info("Terminated: Drone flipped/unstable!")
 
         # 4. Out of bounds (e.g. drifted more than 10 meters from target region)
-        elif abs(cargo_pos[0]) > 10.0 or abs(cargo_pos[1]) > 10.0 or cargo_pos[2] > 6.0:
+        elif abs(drone_pos[0]) > 10.0 or abs(drone_pos[1]) > 10.0 or drone_pos[2] > 6.0:
             terminated = True
-            reward -= 80.0
-            self.node.get_logger().info("Terminated: System flew out of bounds!")
-
-        # 5. Any individual drone crashed
-        else:
-            for idx in range(self.num_agents):
-                d_offset = idx * 11
-                d_z = obs[d_offset + 1] + self.target_height
-                d_roll = obs[d_offset + 2]
-                d_pitch = obs[d_offset + 3]
-                
-                if d_z < 0.25:
-                    terminated = True
-                    reward -= 80.0
-                    self.node.get_logger().info(f"Terminated: Drone {idx} crashed!")
-                    break
-                elif abs(d_roll) > 1.2 or abs(d_pitch) > 1.2:
-                    terminated = True
-                    reward -= 50.0
-                    self.node.get_logger().info(f"Terminated: Drone {idx} flipped/unstable!")
-                    break
+            reward -= 50.0
+            self.node.get_logger().info("Terminated: Drone flew out of bounds!")
 
         if self.current_step >= self.max_episode_steps:
             truncated = True
 
         info = {
             "target_dist": dist,
-            "cargo_drift_y": cargo_y_abs,
-            "cargo_height_dev": cargo_z_dev,
-            "cargo_tilt_roll": cargo_roll,
-            "cargo_tilt_pitch": cargo_pitch,
-            "cargo_pos": cargo_pos,
+            "drone_drift_y": abs_y,
+            "drone_height_dev": z_dev,
+            "drone_tilt_roll": roll,
+            "drone_tilt_pitch": pitch,
+            "drone_pos": drone_pos,
             "target_pos": self.target_pos,
             "current_step": self.current_step
         }
@@ -430,6 +352,6 @@ class DroneEnv(gym.Env):
         return obs, float(reward), terminated, truncated, info
 
     def close(self):
-        self._send_marl_commands(np.zeros(16, dtype=np.float32))
+        self._send_command(0.0, 0.0, 0.0, 0.0)
         self.node.destroy_node()
         rclpy.shutdown()

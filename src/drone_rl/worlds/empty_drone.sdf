@@ -72,115 +72,28 @@
       </link>
     </model>
 
-    <!-- Composite Cargo Delivery System -->
-    <!-- 4 Drones connected via vertical cables to a central cargo box -->
-    <model name="cargo_delivery_system">
-      <pose>0 0 0 0 0 0</pose>
+    <!-- 1. The Drone Model -->
+    <model name="drone">
+      <!-- Starts at z=2.0m by default -->
+      <pose>0 0 2.0 0 0 0</pose>
 
-      <!-- MODEL-LEVEL PLUGINS (Loaded on model scope) -->
-      
-      <!-- Cargo Box Odometry -->
-      <plugin
-        filename="gz-sim-odometry-publisher-system"
-        name="gz::sim::systems::OdometryPublisher">
-        <odom_frame>odom</odom_frame>
-        <robot_base_frame>cargo_delivery_system/cargo_box</robot_base_frame>
-        <odom_topic>/cargo/odom</odom_topic>
-        <dimensions>3</dimensions>
-      </plugin>
-
-      <!-- Drone 0 Plugins -->
+      <!-- Plugins loaded at the model scope -->
       <plugin
         filename="gz-sim-velocity-control-system"
         name="gz::sim::systems::VelocityControl">
-        <link_name>drone_0</link_name>
-        <topic>/drone_0/cmd_vel</topic>
+        <link_name>base_link</link_name>
+        <topic>/cmd_vel</topic>
       </plugin>
       <plugin
         filename="gz-sim-odometry-publisher-system"
         name="gz::sim::systems::OdometryPublisher">
         <odom_frame>odom</odom_frame>
-        <robot_base_frame>cargo_delivery_system/drone_0</robot_base_frame>
-        <odom_topic>/drone_0/odom</odom_topic>
+        <robot_base_frame>drone/base_link</robot_base_frame>
+        <odom_topic>/odom</odom_topic>
         <dimensions>3</dimensions>
       </plugin>
 
-      <!-- Drone 1 Plugins -->
-      <plugin
-        filename="gz-sim-velocity-control-system"
-        name="gz::sim::systems::VelocityControl">
-        <link_name>drone_1</link_name>
-        <topic>/drone_1/cmd_vel</topic>
-      </plugin>
-      <plugin
-        filename="gz-sim-odometry-publisher-system"
-        name="gz::sim::systems::OdometryPublisher">
-        <odom_frame>odom</odom_frame>
-        <robot_base_frame>cargo_delivery_system/drone_1</robot_base_frame>
-        <odom_topic>/drone_1/odom</odom_topic>
-        <dimensions>3</dimensions>
-      </plugin>
-
-      <!-- Drone 2 Plugins -->
-      <plugin
-        filename="gz-sim-velocity-control-system"
-        name="gz::sim::systems::VelocityControl">
-        <link_name>drone_2</link_name>
-        <topic>/drone_2/cmd_vel</topic>
-      </plugin>
-      <plugin
-        filename="gz-sim-odometry-publisher-system"
-        name="gz::sim::systems::OdometryPublisher">
-        <odom_frame>odom</odom_frame>
-        <robot_base_frame>cargo_delivery_system/drone_2</robot_base_frame>
-        <odom_topic>/drone_2/odom</odom_topic>
-        <dimensions>3</dimensions>
-      </plugin>
-
-      <!-- Drone 3 Plugins -->
-      <plugin
-        filename="gz-sim-velocity-control-system"
-        name="gz::sim::systems::VelocityControl">
-        <link_name>drone_3</link_name>
-        <topic>/drone_3/cmd_vel</topic>
-      </plugin>
-      <plugin
-        filename="gz-sim-odometry-publisher-system"
-        name="gz::sim::systems::OdometryPublisher">
-        <odom_frame>odom</odom_frame>
-        <robot_base_frame>cargo_delivery_system/drone_3</robot_base_frame>
-        <odom_topic>/drone_3/odom</odom_topic>
-        <dimensions>3</dimensions>
-      </plugin>
-
-      <!-- LINKS AND JOINTS -->
-
-      <!-- 1. Central Cargo Box -->
-      <link name="cargo_box">
-        <pose>0 0 2.0 0 0 0</pose>
-        <inertial>
-          <mass>0.2</mass>
-          <inertia>
-            <ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz>
-            <iyy>0.001</iyy><iyz>0</iyz>
-            <izz>0.001</izz>
-          </inertia>
-        </inertial>
-        <collision name="collision">
-          <geometry><box><size>0.4 0.4 0.1</size></box></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><box><size>0.4 0.4 0.1</size></box></geometry>
-          <material>
-            <ambient>0.8 0.4 0.1 1.0</ambient> <!-- Orange box -->
-            <diffuse>0.8 0.4 0.1 1.0</diffuse>
-          </material>
-        </visual>
-      </link>
-
-      <!-- 2. Drone 0 (Front-Left) -->
-      <link name="drone_0">
-        <pose>0.2 0.2 2.65 0 0 0</pose>
+      <link name="base_link">
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -197,231 +110,23 @@
           <material><ambient>0.1 0.6 0.2 1.0</ambient><diffuse>0.1 0.6 0.2 1.0</diffuse></material>
         </visual>
       </link>
-
-      <!-- 3. Drone 1 (Front-Right) -->
-      <link name="drone_1">
-        <pose>0.2 -0.2 2.65 0 0 0</pose>
-        <inertial>
-          <mass>0.1</mass>
-          <inertia>
-            <ixx>0.0005</ixx><ixy>0</ixy><ixz>0</ixz>
-            <iyy>0.0005</iyy><iyz>0</iyz>
-            <izz>0.0008</izz>
-          </inertia>
-        </inertial>
-        <collision name="collision">
-          <geometry><box><size>0.15 0.15 0.04</size></box></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><mesh><uri>model://flix/flix.stl</uri><scale>1.5 1.5 1.5</scale></mesh></geometry>
-          <material><ambient>0.1 0.2 0.8 1.0</ambient><diffuse>0.1 0.2 0.8 1.0</diffuse></material>
-        </visual>
-      </link>
-
-      <!-- 4. Drone 2 (Back-Right) -->
-      <link name="drone_2">
-        <pose>-0.2 -0.2 2.65 0 0 0</pose>
-        <inertial>
-          <mass>0.1</mass>
-          <inertia>
-            <ixx>0.0005</ixx><ixy>0</ixy><ixz>0</ixz>
-            <iyy>0.0005</iyy><iyz>0</iyz>
-            <izz>0.0008</izz>
-          </inertia>
-        </inertial>
-        <collision name="collision">
-          <geometry><box><size>0.15 0.15 0.04</size></box></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><mesh><uri>model://flix/flix.stl</uri><scale>1.5 1.5 1.5</scale></mesh></geometry>
-          <material><ambient>0.8 0.1 0.1 1.0</ambient><diffuse>0.8 0.1 0.1 1.0</diffuse></material>
-        </visual>
-      </link>
-
-      <!-- 5. Drone 3 (Back-Left) -->
-      <link name="drone_3">
-        <pose>-0.2 0.2 2.65 0 0 0</pose>
-        <inertial>
-          <mass>0.1</mass>
-          <inertia>
-            <ixx>0.0005</ixx><ixy>0</ixy><ixz>0</ixz>
-            <iyy>0.0005</iyy><iyz>0</iyz>
-            <izz>0.0008</izz>
-          </inertia>
-        </inertial>
-        <collision name="collision">
-          <geometry><box><size>0.15 0.15 0.04</size></box></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><mesh><uri>model://flix/flix.stl</uri><scale>1.5 1.5 1.5</scale></mesh></geometry>
-          <material><ambient>0.8 0.8 0.1 1.0</ambient><diffuse>0.8 0.8 0.1 1.0</diffuse></material>
-        </visual>
-      </link>
-
-      <!-- 6. Cables (Vertical cylinder links of length 0.6m, radius 3mm) -->
-      <link name="cable_0">
-        <pose>0.2 0.2 2.35 0 0 0</pose>
-        <inertial>
-          <mass>0.05</mass>
-          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
-        </inertial>
-        <visual name="visual">
-          <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
-          <material><ambient>0.2 0.2 0.2 1.0</ambient><diffuse>0.2 0.2 0.2 1.0</diffuse></material>
-        </visual>
-      </link>
-
-      <link name="cable_1">
-        <pose>0.2 -0.2 2.35 0 0 0</pose>
-        <inertial>
-          <mass>0.05</mass>
-          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
-        </inertial>
-        <visual name="visual">
-          <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
-          <material><ambient>0.2 0.2 0.2 1.0</ambient><diffuse>0.2 0.2 0.2 1.0</diffuse></material>
-        </visual>
-      </link>
-
-      <link name="cable_2">
-        <pose>-0.2 -0.2 2.35 0 0 0</pose>
-        <inertial>
-          <mass>0.05</mass>
-          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
-        </inertial>
-        <visual name="visual">
-          <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
-          <material><ambient>0.2 0.2 0.2 1.0</ambient><diffuse>0.2 0.2 0.2 1.0</diffuse></material>
-        </visual>
-      </link>
-
-      <link name="cable_3">
-        <pose>-0.2 0.2 2.35 0 0 0</pose>
-        <inertial>
-          <mass>0.05</mass>
-          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
-        </inertial>
-        <visual name="visual">
-          <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
-          <material><ambient>0.2 0.2 0.2 1.0</ambient><diffuse>0.2 0.2 0.2 1.0</diffuse></material>
-        </visual>
-      </link>
-
-      <!-- 7. Joints Connecting Cargo -> Cables -> Drones -->
-      <!-- Cargo Box to Cables (Universal joints) -->
-      <joint name="joint_box_cable_0" type="universal">
-        <parent>cargo_box</parent>
-        <child>cable_0</child>
-        <pose>0 0 -0.3 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
-      <joint name="joint_box_cable_1" type="universal">
-        <parent>cargo_box</parent>
-        <child>cable_1</child>
-        <pose>0 0 -0.3 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
-      <joint name="joint_box_cable_2" type="universal">
-        <parent>cargo_box</parent>
-        <child>cable_2</child>
-        <pose>0 0 -0.3 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
-      <joint name="joint_box_cable_3" type="universal">
-        <parent>cargo_box</parent>
-        <child>cable_3</child>
-        <pose>0 0 -0.3 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
-      <!-- Cables to Drones (Universal joints) -->
-      <joint name="joint_cable_drone_0" type="universal">
-        <parent>cable_0</parent>
-        <child>drone_0</child>
-        <pose>0 0 0 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
-      <joint name="joint_cable_drone_1" type="universal">
-        <parent>cable_1</parent>
-        <child>drone_1</child>
-        <pose>0 0 0 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
-      <joint name="joint_cable_drone_2" type="universal">
-        <parent>cable_2</parent>
-        <child>drone_2</child>
-        <pose>0 0 0 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
-      <joint name="joint_cable_drone_3" type="universal">
-        <parent>cable_3</parent>
-        <child>drone_3</child>
-        <pose>0 0 0 0 0 0</pose>
-        <axis>
-          <xyz>1 0 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis>
-        <axis2>
-          <xyz>0 1 0</xyz>
-          <dynamics><damping>0.05</damping></dynamics>
-        </axis2>
-      </joint>
-
     </model>
+
+    <!-- 2. Target Coordinate Visual Marker (Static, no collision) -->
+    <model name="target_marker">
+      <static>true</static>
+      <!-- Placed at 3.0m height at origin initially -->
+      <pose>0 0 3.0 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><sphere><radius>0.15</radius></sphere></geometry>
+          <material>
+            <ambient>1.0 0.1 0.1 0.6</ambient> <!-- Semi-transparent red sphere -->
+            <diffuse>1.0 0.1 0.1 0.6</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
   </world>
 </sdf>
