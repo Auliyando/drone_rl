@@ -76,9 +76,9 @@ def main(args=None):
         step_count = 0
         
         # Tracking metrics
-        drift_history = []
+        distance_history = []
         height_dev_history = []
-        x_velocity_history = []
+        tilt_history = []
 
         print(f"\n--- Episode {episode + 1} starting ---")
 
@@ -93,27 +93,27 @@ def main(args=None):
             step_count += 1
 
             # Log metrics
-            drift_history.append(abs(info["cargo_drift"]))
+            distance_history.append(info["target_dist"])
             height_dev_history.append(abs(info["cargo_height_dev"]))
-            x_velocity_history.append(info["cargo_velocity"])
+            tilt_history.append(max(abs(info["cargo_tilt_roll"]), abs(info["cargo_tilt_pitch"])))
 
             if step_count % 30 == 0:
-                print(f"  Step {step_count:3d} | Reward: {reward:6.2f} | Cargo X Vel: {info['cargo_velocity']:4.2f} m/s | Cargo Drift: {info['cargo_drift']:5.2f}m | Tilt R/P: {info['cargo_tilt_roll']:.2f}/{info['cargo_tilt_pitch']:.2f} rad")
+                cargo_p = info["cargo_pos"]
+                target_p = info["target_pos"]
+                print(f"  Step {step_count:3d} | Reward: {reward:6.2f} | Dist to Target: {info['target_dist']:5.2f}m | Cargo Pos: [{cargo_p[0]:.2f}, {cargo_p[1]:.2f}, {cargo_p[2]:.2f}] | Tilt R/P: {info['cargo_tilt_roll']:.2f}/{info['cargo_tilt_pitch']:.2f} rad")
 
         all_rewards.append(episode_reward)
         
         # Calculate summary statistics for this episode
-        max_drift = max(drift_history) if drift_history else 0.0
+        final_dist = info["target_dist"]
+        max_tilt = max(tilt_history) if tilt_history else 0.0
         avg_height_err = np.mean(height_dev_history) if height_dev_history else 0.0
-        avg_x_vel = np.mean(x_velocity_history) if x_velocity_history else 0.0
-        total_dist_est = avg_x_vel * step_count * 0.1 # 0.1s step size
 
         print(f"Episode {episode + 1} Finished:")
         print(f"  Steps: {step_count}")
         print(f"  Total Reward: {episode_reward:.2f}")
-        print(f"  Average Cargo Forward Velocity: {avg_x_vel:.2f} m/s")
-        print(f"  Estimated Flight Distance: {total_dist_est:.2f} m")
-        print(f"  Max Cargo Lateral Drift: {max_drift:.2f} m")
+        print(f"  Final Distance to Target: {final_dist:.2f} m")
+        print(f"  Max Cargo Wobble Tilt: {max_tilt:.2f} rad")
         print(f"  Average Cargo Height Deviation: {avg_height_err:.2f} m")
 
     print("\n" + "=" * 60)
