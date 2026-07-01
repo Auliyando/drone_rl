@@ -121,19 +121,13 @@ class DroneEnv(gym.Env):
         with self.lock:
             odom = self.latest_odom
         if odom is None:
-            return np.array([self.model_init_pos[0], self.model_init_pos[1], self.model_init_pos[2] + 2.0], dtype=np.float32)
+            return np.array([self.model_init_pos[0], self.model_init_pos[1], 2.0 + self.model_init_pos[2]], dtype=np.float32)
         
         pos = odom.pose.pose.position
-        return np.array([
-            self.model_init_pos[0] + pos.x,
-            self.model_init_pos[1] + pos.y,
-            self.model_init_pos[2] + 2.0 + pos.z
-        ], dtype=np.float32)
+        return np.array([pos.x, pos.y, pos.z], dtype=np.float32)
 
     def _get_observation(self):
         """Builds combined observation vector [DroneState, TargetRelativeVector]."""
-        init_x, init_y, init_z = self.model_init_pos
-
         with self.lock:
             odom = self.latest_odom
 
@@ -147,10 +141,10 @@ class DroneEnv(gym.Env):
 
         roll, pitch, yaw = self._euler_from_quaternion(orient)
 
-        # Absolute coordinates relative to world origin
-        abs_y = init_y + pos.y
-        abs_z = init_z + 2.0 + pos.z
-        z_dev = abs_z - self.target_height
+        # Absolute coordinates directly from odom
+        abs_y = pos.y
+        abs_z = pos.z
+        z_dev = abs_z - self.target_pos[2]  # Deviation relative to the dynamic target height
 
         drone_state = np.array([
             abs_y,
@@ -228,11 +222,15 @@ class DroneEnv(gym.Env):
         # Teleport Target Marker (starts at z=3.0m in SDF, teleporting to absolute world coordinates)
         self._call_set_pose("target_marker", self.target_pos[0], self.target_pos[1], self.target_pos[2])
 
-        # Wait for Gazebo to complete the teleport and publish fresh, valid odom messages
+        # Wait for Gazebo to complete the teleport and publish fresh odom coordinates close to the teleport target
         start_wait = time.time()
         while True:
             with self.lock:
-                if self.latest_odom is not None:
+                odom = self.latest_odom
+            if odom is not None:
+                pos = odom.pose.pose.position
+                # Check if absolute odom is within 0.5 meters of the teleport coordinate
+                if abs(pos.x - x_init) < 0.5 and abs(pos.y - y_init) < 0.5:
                     break
             time.sleep(0.05)
             if time.time() - start_wait > 5.0:
