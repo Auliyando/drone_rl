@@ -131,7 +131,7 @@ class DroneEnv(gym.Env):
 
         return roll, pitch, yaw
 
-    def _get_entity_state(self, odom):
+    def _get_entity_state(self, odom, initial_z=0.0):
         """Extracts observations from an Odometry message."""
         if odom is None:
             return np.zeros(11, dtype=np.float32)
@@ -144,7 +144,10 @@ class DroneEnv(gym.Env):
         roll, pitch, yaw = self._euler_from_quaternion(orient)
 
         y_dev = pos.y
-        z_dev = pos.z - self.target_height
+        
+        # Absolute height is the initial SDF height plus the relative displacement from odom
+        absolute_z = initial_z + pos.z
+        z_dev = absolute_z - self.target_height
 
         return np.array([
             y_dev,
@@ -166,11 +169,13 @@ class DroneEnv(gym.Env):
         
         with self.lock:
             # 1. Append Drones observations (44 dimensions)
+            # Drones start at Z=2.65 in the SDF
             for idx in range(self.num_agents):
-                obs_list.append(self._get_entity_state(self.latest_drones_odom[idx]))
+                obs_list.append(self._get_entity_state(self.latest_drones_odom[idx], initial_z=2.65))
             
             # 2. Append Cargo observations (11 dimensions)
-            obs_list.append(self._get_entity_state(self.latest_cargo_odom))
+            # Cargo box starts at Z=2.0 in the SDF
+            obs_list.append(self._get_entity_state(self.latest_cargo_odom, initial_z=2.0))
 
         obs = np.concatenate(obs_list, dtype=np.float32)
         return np.clip(obs, self.observation_space.low, self.observation_space.high)
