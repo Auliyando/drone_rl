@@ -68,7 +68,12 @@ def launch_setup(context, *args, **kwargs):
     static_tf = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', 'world', 'odom'],
+        arguments=[
+            '--x', '0', '--y', '0', '--z', '0',
+            '--roll', '0', '--pitch', '0', '--yaw', '0',
+            '--frame-id', 'world',
+            '--child-frame-id', 'odom'
+        ],
         output='screen'
     )
 
