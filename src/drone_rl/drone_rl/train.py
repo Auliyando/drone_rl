@@ -43,24 +43,42 @@ def main(args=None):
     # - batch_size: 64 (minibatch size)
     # - n_epochs: 10 (number of epochs when optimizing the surrogate loss)
     # - gamma: 0.99 (discount factor)
-    # Define PPO Agent with a standard network architecture suitable for single drone navigation (4 actions, 14 observations)
-    policy_kwargs = dict(net_arch=dict(pi=[128, 128], vf=[128, 128]))
+    # Check for existing checkpoints to resume training
+    latest_checkpoint = None
+    checkpoint_files = []
+    if os.path.exists("models"):
+        checkpoint_files = [
+            f for f in os.listdir("models") 
+            if f.endswith(".zip") and ("checkpoint" in f or "interrupted" in f or "final" in f)
+        ]
+    
+    if checkpoint_files:
+        # Sort by modification time to get the newest file
+        checkpoint_files.sort(key=lambda x: os.path.getmtime(os.path.join("models", x)), reverse=True)
+        latest_checkpoint = os.path.join("models", checkpoint_files[0])
 
-    model = PPO(
-        "MlpPolicy",
-        env,
-        learning_rate=3e-4,
-        n_steps=2048,
-        batch_size=64,
-        n_epochs=10,
-        gamma=0.99,
-        gae_lambda=0.95,
-        clip_range=0.2,
-        ent_coef=0.0,
-        verbose=1,
-        policy_kwargs=policy_kwargs,
-        tensorboard_log="./logs/tb_logs/"
-    )
+    if latest_checkpoint:
+        print(f"\nFound existing checkpoint: {latest_checkpoint}")
+        print("Resuming training from this model...")
+        model = PPO.load(latest_checkpoint, env=env)
+    else:
+        print("\nNo existing checkpoint found. Starting training from scratch...")
+        policy_kwargs = dict(net_arch=dict(pi=[128, 128], vf=[128, 128]))
+        model = PPO(
+            "MlpPolicy",
+            env,
+            learning_rate=3e-4,
+            n_steps=2048,
+            batch_size=64,
+            n_epochs=10,
+            gamma=0.99,
+            gae_lambda=0.95,
+            clip_range=0.2,
+            ent_coef=0.0,
+            verbose=1,
+            policy_kwargs=policy_kwargs,
+            tensorboard_log="./logs/tb_logs/"
+        )
 
     # Create a checkpoint callback to save the model periodically
     checkpoint_callback = CheckpointCallback(

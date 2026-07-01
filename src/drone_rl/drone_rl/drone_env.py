@@ -240,6 +240,9 @@ class DroneEnv(gym.Env):
         # Calculate initial distance to target
         drone_pos = self._get_drone_absolute_position()
         self.prev_dist = np.linalg.norm(self.target_pos - drone_pos)
+        
+        # Initialize previous action to zero for smoothness penalty tracking
+        self.prev_action = np.zeros(4, dtype=np.float32)
 
         self.node.get_logger().info(f"Target: [{self.target_pos[0]:.2f}, {self.target_pos[1]:.2f}, {self.target_pos[2]:.2f}] | Spawning at: [{drone_pos[0]:.2f}, {drone_pos[1]:.2f}, {drone_pos[2]:.2f}]")
 
@@ -302,7 +305,14 @@ class DroneEnv(gym.Env):
         # 5. Control effort penalty
         action_penalty = -0.001 * np.sum(action ** 2)
 
-        reward = progress_reward + dist_penalty + stability_penalty + heading_penalty + action_penalty
+        # 6. Smoothness penalty: Penalize high frequency action change rate (discourages shaking)
+        action_diff = action - self.prev_action
+        smoothness_penalty = -0.15 * np.sum(action_diff ** 2)
+
+        reward = progress_reward + dist_penalty + stability_penalty + heading_penalty + action_penalty + smoothness_penalty
+        
+        # Save previous action and distance
+        self.prev_action = action.copy()
         self.prev_dist = dist
 
         # Check conditions
