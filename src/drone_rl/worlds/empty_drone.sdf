@@ -262,8 +262,8 @@
       <link name="cable_0">
         <pose>0.2 0.2 0.55 0 0 0</pose>
         <inertial>
-          <mass>0.005</mass>
-          <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
+          <mass>0.05</mass>
+          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
         </inertial>
         <visual name="visual">
           <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
@@ -274,8 +274,8 @@
       <link name="cable_1">
         <pose>0.2 -0.2 0.55 0 0 0</pose>
         <inertial>
-          <mass>0.005</mass>
-          <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
+          <mass>0.05</mass>
+          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
         </inertial>
         <visual name="visual">
           <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
@@ -286,8 +286,8 @@
       <link name="cable_2">
         <pose>-0.2 -0.2 0.55 0 0 0</pose>
         <inertial>
-          <mass>0.005</mass>
-          <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
+          <mass>0.05</mass>
+          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
         </inertial>
         <visual name="visual">
           <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
@@ -298,8 +298,8 @@
       <link name="cable_3">
         <pose>-0.2 0.2 0.55 0 0 0</pose>
         <inertial>
-          <mass>0.005</mass>
-          <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz></inertia>
+          <mass>0.05</mass>
+          <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
         </inertial>
         <visual name="visual">
           <geometry><cylinder><radius>0.003</radius><length>0.6</length></cylinder></geometry>
