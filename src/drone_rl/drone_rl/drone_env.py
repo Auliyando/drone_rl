@@ -289,19 +289,19 @@ class DroneEnv(gym.Env):
         # REWARD FORMULATION (TARGET GOAL ORIENTED)
         # 1. Progress reward: Positive if the drone moved closer to the target
         progress = self.prev_dist - dist
-        progress_reward = 30.0 * progress
+        progress_reward = 10.0 * progress
         
         # 2. Distance penalty: Encourage reaching the target faster
-        dist_penalty = -1.0 * dist
+        dist_penalty = -0.05 * dist
         
         # 3. Attitude stability: Penalize aggressive tilting
-        stability_penalty = -10.0 * (roll**2 + pitch**2)
+        stability_penalty = -1.0 * (roll**2 + pitch**2)
         
         # 4. Heading alignment
-        heading_penalty = -0.5 * (yaw ** 2)
+        heading_penalty = -0.05 * (yaw ** 2)
 
         # 5. Control effort penalty
-        action_penalty = -0.01 * np.sum(action ** 2)
+        action_penalty = -0.001 * np.sum(action ** 2)
 
         reward = progress_reward + dist_penalty + stability_penalty + heading_penalty + action_penalty
         self.prev_dist = dist
@@ -314,25 +314,25 @@ class DroneEnv(gym.Env):
         # 1. Target Reached (Success!)
         if dist < 0.25:
             terminated = True
-            reward += 200.0  # Success bonus
+            reward += 50.0  # Success bonus
             self.node.get_logger().info("SUCCESS: Drone reached the target coordinate!")
 
         # 2. Drone crashed to ground (altitude < 0.25m)
         elif drone_pos[2] < 0.25:
             terminated = True
-            reward -= 100.0
+            reward -= 30.0
             self.node.get_logger().info("Terminated: Drone crashed/grounded!")
 
         # 3. Drone tilted too far (unstable/flipped > 68 deg / 1.2 rad)
         elif abs(roll) > 1.2 or abs(pitch) > 1.2:
             terminated = True
-            reward -= 50.0
+            reward -= 20.0
             self.node.get_logger().info("Terminated: Drone flipped/unstable!")
 
         # 4. Out of bounds (e.g. drifted more than 10 meters from target region)
         elif abs(drone_pos[0]) > 10.0 or abs(drone_pos[1]) > 10.0 or drone_pos[2] > 6.0:
             terminated = True
-            reward -= 50.0
+            reward -= 20.0
             self.node.get_logger().info("Terminated: Drone flew out of bounds!")
 
         if self.current_step >= self.max_episode_steps:
