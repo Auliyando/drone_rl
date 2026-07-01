@@ -222,11 +222,11 @@ class DroneEnv(gym.Env):
         with self.lock:
             self.latest_odom = None
 
-        # Teleport Drone (starts at z=2.0m in SDF)
-        self._call_set_pose("drone", x_init, y_init, z_init)
+        # Teleport Drone (starts at z=2.0m in SDF, teleporting to absolute world coordinates)
+        self._call_set_pose("drone", x_init, y_init, 2.0 + z_init)
         
-        # Teleport Target Marker (starts at z=3.0m in SDF)
-        self._call_set_pose("target_marker", self.target_pos[0], self.target_pos[1], self.target_pos[2] - 3.0)
+        # Teleport Target Marker (starts at z=3.0m in SDF, teleporting to absolute world coordinates)
+        self._call_set_pose("target_marker", self.target_pos[0], self.target_pos[1], self.target_pos[2])
 
         # Wait for Gazebo to complete the teleport and publish fresh, valid odom messages
         start_wait = time.time()
