@@ -157,7 +157,7 @@
 
       <!-- 1. Central Cargo Box -->
       <link name="cargo_box">
-        <pose>0 0 0.2 0 0 0</pose>
+        <pose>0 0 2.0 0 0 0</pose>
         <inertial>
           <mass>0.2</mass>
           <inertia>
@@ -180,7 +180,7 @@
 
       <!-- 2. Drone 0 (Front-Left) -->
       <link name="drone_0">
-        <pose>0.2 0.2 0.85 0 0 0</pose>
+        <pose>0.2 0.2 2.65 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -200,7 +200,7 @@
 
       <!-- 3. Drone 1 (Front-Right) -->
       <link name="drone_1">
-        <pose>0.2 -0.2 0.85 0 0 0</pose>
+        <pose>0.2 -0.2 2.65 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -220,7 +220,7 @@
 
       <!-- 4. Drone 2 (Back-Right) -->
       <link name="drone_2">
-        <pose>-0.2 -0.2 0.85 0 0 0</pose>
+        <pose>-0.2 -0.2 2.65 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -240,7 +240,7 @@
 
       <!-- 5. Drone 3 (Back-Left) -->
       <link name="drone_3">
-        <pose>-0.2 0.2 0.85 0 0 0</pose>
+        <pose>-0.2 0.2 2.65 0 0 0</pose>
         <inertial>
           <mass>0.1</mass>
           <inertia>
@@ -260,7 +260,7 @@
 
       <!-- 6. Cables (Vertical cylinder links of length 0.6m, radius 3mm) -->
       <link name="cable_0">
-        <pose>0.2 0.2 0.55 0 0 0</pose>
+        <pose>0.2 0.2 2.35 0 0 0</pose>
         <inertial>
           <mass>0.05</mass>
           <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
@@ -272,7 +272,7 @@
       </link>
 
       <link name="cable_1">
-        <pose>0.2 -0.2 0.55 0 0 0</pose>
+        <pose>0.2 -0.2 2.35 0 0 0</pose>
         <inertial>
           <mass>0.05</mass>
           <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
@@ -284,7 +284,7 @@
       </link>
 
       <link name="cable_2">
-        <pose>-0.2 -0.2 0.55 0 0 0</pose>
+        <pose>-0.2 -0.2 2.35 0 0 0</pose>
         <inertial>
           <mass>0.05</mass>
           <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>
@@ -296,7 +296,7 @@
       </link>
 
       <link name="cable_3">
-        <pose>-0.2 0.2 0.55 0 0 0</pose>
+        <pose>-0.2 0.2 2.35 0 0 0</pose>
         <inertial>
           <mass>0.05</mass>
           <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia>

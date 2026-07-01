@@ -1,7 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, OpaqueFunction
+from launch.actions import IncludeLaunchDescription, OpaqueFunction, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
@@ -20,6 +20,10 @@ def launch_setup(context, *args, **kwargs):
     # Path to the SDF world file
     world_path = os.path.join(pkg_drone_rl, 'worlds', 'empty_drone.sdf')
 
+    # Read headless parameter (default: false)
+    headless = context.launch_configurations.get('headless', 'false')
+    gz_mode = '-s' if headless.lower() == 'true' else ''
+
     # 1. Gazebo Sim Launch
     # We include the standard gazebo launch file from ros_gz_sim
     gz_sim_pkg = get_package_share_directory('ros_gz_sim')
@@ -28,7 +32,7 @@ def launch_setup(context, *args, **kwargs):
             os.path.join(gz_sim_pkg, 'launch', 'gz_sim.launch.py')
         ),
         launch_arguments={
-            'gz_args': f'-r {world_path}'  # -r starts simulator running immediately
+            'gz_args': f'-r {gz_mode} {world_path}'.strip()  # -r starts simulator running immediately, -s runs headless
         }.items(),
     )
 
@@ -76,5 +80,10 @@ def launch_setup(context, *args, **kwargs):
 
 def generate_launch_description():
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'headless',
+            default_value='false',
+            description='Run Gazebo in headless mode (no GUI/Window)'
+        ),
         OpaqueFunction(function=launch_setup)
     ])
