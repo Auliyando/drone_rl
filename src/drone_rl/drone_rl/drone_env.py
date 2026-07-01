@@ -85,9 +85,9 @@ class DroneEnv(gym.Env):
             10
         )
         
-        # Gazebo Reset Client
-        self.reset_client = self.node.create_client(Empty, '/world/empty/control/reset' if self._is_gz_sim() else '/gazebo/reset_simulation')
-        self.reset_service_alternative = self.node.create_client(Empty, '/reset_simulation')
+        # Gazebo Reset Publisher (since reset is bridged as a topic, not a service)
+        from std_msgs.msg import Empty as EmptyMsg
+        self.reset_pub = self.node.create_publisher(EmptyMsg, '/reset_simulation', 10)
 
         # Threading for ROS 2 spin
         self.spin_thread = threading.Thread(target=self._spin_ros, daemon=True)
@@ -176,13 +176,11 @@ class DroneEnv(gym.Env):
         return np.clip(obs, self.observation_space.low, self.observation_space.high)
 
     def _call_reset_service(self):
-        req = Empty.Request()
-        for client in [self.reset_client, self.reset_service_alternative]:
-            if client.wait_for_service(timeout_sec=0.1):
-                client.call_async(req)
-                time.sleep(0.2)
-                return True
-        return False
+        from std_msgs.msg import Empty as EmptyMsg
+        msg = EmptyMsg()
+        self.reset_pub.publish(msg)
+        time.sleep(0.2)
+        return True
 
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
@@ -192,8 +190,26 @@ class DroneEnv(gym.Env):
         self._send_marl_commands(np.zeros(16, dtype=np.float32))
         time.sleep(0.1)
 
+        # Clear telemetry storage before reset to ensure we get fresh messages
+        with self.lock:
+            self.latest_cargo_odom = None
+            self.latest_drones_odom = [None] * self.num_agents
+
         # Call gazebo reset service
         self._call_reset_service()
+
+        # Wait for new, valid odometry messages to arrive
+        self.node.get_logger().info("Waiting for fresh odometry messages...")
+        start_wait = time.time()
+        while True:
+            with self.lock:
+                if self.latest_cargo_odom is not None and all(o is not None for o in self.latest_drones_odom):
+                    break
+            time.sleep(0.05)
+            # Timeout fallback if simulator is not running/publishing
+            if time.time() - start_wait > 5.0:
+                self.node.get_logger().warning("Timeout waiting for odometry, using fallback values.")
+                break
 
         # Wait for simulator to stabilize
         time.sleep(0.6)
