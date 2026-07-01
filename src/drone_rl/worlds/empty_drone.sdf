@@ -308,51 +308,51 @@
       </link>
 
       <!-- 7. Joints Connecting Cargo -> Cables -> Drones -->
-      <!-- Cargo Box to Cables (Ball joints) -->
-      <joint name="joint_box_cable_0" type="ball">
+      <!-- Cargo Box to Cables (Fixed joints) -->
+      <joint name="joint_box_cable_0" type="fixed">
         <parent>cargo_box</parent>
         <child>cable_0</child>
         <pose>0 0 -0.3 0 0 0</pose>
       </joint>
 
-      <joint name="joint_box_cable_1" type="ball">
+      <joint name="joint_box_cable_1" type="fixed">
         <parent>cargo_box</parent>
         <child>cable_1</child>
         <pose>0 0 -0.3 0 0 0</pose>
       </joint>
 
-      <joint name="joint_box_cable_2" type="ball">
+      <joint name="joint_box_cable_2" type="fixed">
         <parent>cargo_box</parent>
         <child>cable_2</child>
         <pose>0 0 -0.3 0 0 0</pose>
       </joint>
 
-      <joint name="joint_box_cable_3" type="ball">
+      <joint name="joint_box_cable_3" type="fixed">
         <parent>cargo_box</parent>
         <child>cable_3</child>
         <pose>0 0 -0.3 0 0 0</pose>
       </joint>
 
-      <!-- Cables to Drones (Ball joints) -->
-      <joint name="joint_cable_drone_0" type="ball">
+      <!-- Cables to Drones (Fixed joints) -->
+      <joint name="joint_cable_drone_0" type="fixed">
         <parent>cable_0</parent>
         <child>drone_0</child>
         <pose>0 0 0 0 0 0</pose>
       </joint>
 
-      <joint name="joint_cable_drone_1" type="ball">
+      <joint name="joint_cable_drone_1" type="fixed">
         <parent>cable_1</parent>
         <child>drone_1</child>
         <pose>0 0 0 0 0 0</pose>
       </joint>
 
-      <joint name="joint_cable_drone_2" type="ball">
+      <joint name="joint_cable_drone_2" type="fixed">
         <parent>cable_2</parent>
         <child>drone_2</child>
         <pose>0 0 0 0 0 0</pose>
       </joint>
 
-      <joint name="joint_cable_drone_3" type="ball">
+      <joint name="joint_cable_drone_3" type="fixed">
         <parent>cable_3</parent>
         <child>drone_3</child>
         <pose>0 0 0 0 0 0</pose>
