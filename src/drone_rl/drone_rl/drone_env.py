@@ -188,9 +188,10 @@ class DroneEnv(gym.Env):
         super().reset(seed=seed)
         self.current_step = 0
 
-        # Command drone to stop
+        # Command drone to stop and publish simulation reset to clear physics velocities
         self._send_command(0.0, 0.0, 0.0, 0.0)
-        time.sleep(0.1)
+        self.reset_pub.publish(EmptyMsg())
+        time.sleep(0.3)
 
         # 1. Randomize Initial Position
         # Spawn in a region of [-4.0, 4.0] in X and Y, and keep initial Z displacement at 0.0 (starts at 2.0m height)
