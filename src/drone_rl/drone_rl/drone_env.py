@@ -176,11 +176,34 @@ class DroneEnv(gym.Env):
         return np.clip(obs, self.observation_space.low, self.observation_space.high)
 
     def _call_reset_service(self):
-        from std_msgs.msg import Empty as EmptyMsg
-        msg = EmptyMsg()
-        self.reset_pub.publish(msg)
+        # Instead of calling the full world reset which crashes Gazebo Sim's ODE solver,
+        # we manually reset the pose of the cargo_delivery_system model to (0, 0, 0)
+        # using the Gazebo set_pose service.
+        import subprocess
+        req_str = "name: \"cargo_delivery_system\", position: {x: 0.0, y: 0.0, z: 0.0}, orientation: {x: 0, y: 0, z: 0, w: 1}"
+        cmds = [
+            f"/opt/ros/lyrical/opt/gz_tools_vendor/bin/gz service -s /world/empty/set_pose --reqtype gz.msgs.Pose --reptype gz.msgs.Boolean --req '{req_str}'",
+            f"gz service -s /world/empty/set_pose --reqtype gz.msgs.Pose --reptype gz.msgs.Boolean --req '{req_str}'"
+        ]
+        
+        success = False
+        for cmd in cmds:
+            try:
+                res = subprocess.run(
+                    cmd,
+                    shell=True,
+                    check=False,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE
+                )
+                if res.returncode == 0:
+                    success = True
+                    break
+            except Exception:
+                continue
+        
         time.sleep(0.2)
-        return True
+        return success
 
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
